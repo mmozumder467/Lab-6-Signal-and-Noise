@@ -1,0 +1,44 @@
+const float amplitude = 100.0; 
+// Offset (B): The DC bias or center brightness level. 
+const float offset = 127.0;    
+
+// --- Sampling Rate Configuration ---
+unsigned long lastTime = 0;
+// We sample at 200 Hz (1000ms / 5ms = 200) to get enough data points.
+const int updateInterval = 5; // Update the LED and read the sensor every 5 milliseconds 
+
+// --- Setup ---
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  // Initialize Serial Communication at a high baud rate for fast data transfer
+  Serial.begin(115200); 
+}
+
+void loop() {
+  unsigned long currentTime = millis();
+  
+
+  if (currentTime - lastTime >= updateInterval) {
+    
+
+    float time = currentTime / 1000.0; // Current time in seconds
+    float angle = 2.0 * PI * frequency * time;
+    
+ 
+    int pwmValue = (int)(amplitude * sin(angle) + offset);
+    
+ 
+    if (pwmValue > 255) pwmValue = 255;
+    if (pwmValue < 0)   pwmValue = 0;
+
+    analogWrite(ledPin, pwmValue);
+    
+    int sensorReading = analogRead(sensorPin);
+    
+    Serial.print(time);
+    Serial.print(",");
+    Serial.println(sensorReading);
+    
+    lastTime = currentTime; // Reset the timer
+  }
+}

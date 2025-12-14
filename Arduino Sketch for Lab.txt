@@ -1,0 +1,53 @@
+const int ledPin = 9;       
+const int sensorPin = A0;   
+
+
+const float periodSeconds = 2.0; 
+const float frequency = 1.0 / periodSeconds; 
+const float amplitude = 5.0; 
+const float offset = 127.0;    
+
+
+const int AVERAGING_WINDOW_SIZE = 50; 
+
+
+unsigned long lastTime = 0;
+const int updateInterval = 5; 
+
+void setup() {
+  pinMode(ledPin, OUTPUT);
+  Serial.begin(115200); 
+}
+
+
+void loop() {
+  unsigned long currentTime = millis();
+  
+  if (currentTime - lastTime >= updateInterval) {
+    
+    
+    float time = currentTime / 1000.0; 
+    float angle = 2.0 * PI * frequency * time;
+    int pwmValue = (int)(amplitude * sin(angle) + offset);
+    if (pwmValue > 255) pwmValue = 255;
+    if (pwmValue < 0)   pwmValue = 0;
+
+    analogWrite(ledPin, pwmValue);
+    
+    
+    long sumOfReadings = 0;     
+
+    for (int i = 0; i < AVERAGING_WINDOW_SIZE; i++) {
+        sumOfReadings += analogRead(sensorPin);
+ 
+    }
+    
+    int averagedReading = (int)(sumOfReadings / AVERAGING_WINDOW_SIZE);
+    
+    Serial.print(time);
+    Serial.print(",");
+    Serial.println(averagedReading);
+    
+    lastTime = currentTime; // Reset the timer
+  }
+}
